@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Checkout - Hunger </title>
+    <link rel="stylesheet" href="checkout_styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Cinzel:wght@600;700&family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://kit.fontawesome.com/f30fac2c61.js" crossorigin="anonymous"></script>
+</head>
+
+<body>
+    <div class="checkout-shell">
+        <header class="checkout-nav">
+            <a class="brand" href="index.html">
+                <span class="brand-mark"><i class="fa-solid fa-utensils"></i></span>
+                <span class="brand-text">Hunger</span>
+            </a>
+            <a class="back-link" href="index.html">Back to Menu</a>
+        </header>
+
+        <main class="checkout-layout">
+            <section class="checkout-hero">
+                <p class="eyebrow">Secure checkout</p>
+                <h1>Review your order and finish checkout in one place.</h1>
+                <p class="hero-copy">A clean summary of everything in your cart, styled to match the rest of Hunger</p>
+                <div class="hero-stats">
+                    <div>
+                        <span id="checkout-item-count">0</span>
+                        <small>Items</small>
+                    </div>
+                    <div>
+                        <span id="checkout-subtotal">₹0</span>
+                        <small>Subtotal</small>
+                    </div>
+                    <div>
+                        <span id="checkout-grand-total">₹0</span>
+                        <small>Total Bill</small>
+                    </div>
+                </div>
+            </section>
+
+            <section class="checkout-card">
+                <div class="card-header">
+                    <div>
+                        <p class="card-label">Order summary</p>
+                        <h2>Your cart</h2>
+                    </div>
+                    <span id="checkout-count-pill" class="count-pill">0 items</span>
+                </div>
+
+                <div id="checkout-cart-items" class="cart-list"></div>
+
+                <div class="bill-breakdown">
+                    <div class="bill-row">
+                        <span>Subtotal</span>
+                        <strong id="checkout-cart-total">₹0</strong>
+                    </div>
+                    <div class="bill-row total-row">
+                        <span>Total Bill</span>
+                        <strong id="checkout-grand-bill">₹0</strong>
+                    </div>
+                </div>
+
+                <div class="payment-gate">
+                    <div class="payment-gate-header">
+                        <p class="card-label">UPI payment</p>
+                        <h3>Scan the QR to pay</h3>
+                        <p class="payment-copy">Pay the exact order amount shown above using any UPI app.</p>
+                    </div>
+
+                    <div class="payment-qr-card">
+                        <img id="upi-qr" src="" alt="UPI QR code">
+                        <div class="payment-details">
+                            <div class="payment-detail-row">
+                                <span>UPI ID</span>
+                                <strong id="upi-id">luvsingh1907-1@oksbi</strong>
+                            </div>
+                            <div class="payment-detail-row">
+                                <span>Payable amount</span>
+                                <strong id="upi-amount">₹0</strong>
+                            </div>
+                            <button id="copy-upi-btn" type="button">Copy UPI ID</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="result" class="result-card"></div>
+            </section>
+        </main>
+    </div>
+    <script src="checkout_script.js"></script>
+</body>
+
+</html>
