@@ -3,29 +3,115 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sign Up</title>
+    <title>Sign Up - HUNGER</title>
     <link rel="stylesheet" href="signup.css">
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
 </head>
 <body>
-  <div class="signup-bg-img"></div>
-  <div class="signup-bg-img2"></div>
+    <div class="signup-bg-img"></div>
+    <div class="signup-bg-img2"></div>
 
     <div class="signup-container">
-    <div class="signup-logo"></div>
-    <h1>Sign Up for Hunger</h1>
-    <form id="signupForm" action="#" method="post" novalidate>
-            <input type="text" name="name" placeholder="Name" id="signupname">
-            <input type="text" name="email" placeholder="Email" id="signupemail">
-            <input type="text" name="username" placeholder="Username" id="signupUsername">
-            <input type="password" name="password" placeholder="Password" id="signupPassword">
-            <button type="submit">Sign Up</button>
+        <div class="signup-logo"></div>
+        <h1>Join HUNGER 🍴</h1>
+
+        <div id="error-msg" class="error-msg" style="display:none;"></div>
+        <div id="success-msg" class="success-msg" style="display:none;"></div>
+
+        <form id="signupForm" novalidate>
+            <input type="text" name="name" placeholder="Full Name" id="signupname" autocomplete="name" required>
+            <input type="email" name="email" placeholder="Email Address" id="signupemail" autocomplete="email" required>
+            <input type="text" name="username" placeholder="Username" id="signupUsername" autocomplete="username" required>
+            <input type="password" name="password" placeholder="Password (min 6 chars)" id="signupPassword" autocomplete="new-password" required>
+            <button type="submit" id="signupBtn">
+                <span id="btnText">Sign Up</span>
+                <span id="btnLoader" style="display:none;">⏳ Creating account...</span>
+            </button>
         </form>
 
-    <div class="login-link">
-      Already have an account? <a href="login.html">Login</a>
+        <div class="login-link">
+            Already have an account? <a href="/login">Login</a>
+        </div>
     </div>
-  </div>
 
-    <script src="signup.js"></script>
+    <script>
+        // Agar pehle se logged in hai toh home pe bhejo
+        fetch('/api/me').then(r => r.json()).then(data => {
+            if (data.loggedIn) window.location.href = '/';
+        });
+
+        const signupForm = document.getElementById('signupForm');
+        const errorMsg = document.getElementById('error-msg');
+        const successMsg = document.getElementById('success-msg');
+        const btnText = document.getElementById('btnText');
+        const btnLoader = document.getElementById('btnLoader');
+        const signupBtn = document.getElementById('signupBtn');
+
+        function showError(msg) {
+            errorMsg.textContent = msg;
+            errorMsg.style.display = 'block';
+            successMsg.style.display = 'none';
+        }
+
+        function showSuccess(msg) {
+            successMsg.textContent = msg;
+            successMsg.style.display = 'block';
+            errorMsg.style.display = 'none';
+        }
+
+        signupForm.addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const name = document.getElementById('signupname').value.trim();
+            const email = document.getElementById('signupemail').value.trim();
+            const username = document.getElementById('signupUsername').value.trim();
+            const password = document.getElementById('signupPassword').value;
+
+            if (!name || !email || !username || !password) {
+                showError('Sab fields bharna zaroori hai.');
+                return;
+            }
+
+            const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+            if (!emailOk) {
+                showError('Valid email address dalo.');
+                return;
+            }
+
+            if (password.length < 6) {
+                showError('Password kam se kam 6 characters ka hona chahiye.');
+                return;
+            }
+
+            // Loading state
+            btnText.style.display = 'none';
+            btnLoader.style.display = 'inline';
+            signupBtn.disabled = true;
+            errorMsg.style.display = 'none';
+
+            try {
+                const res = await fetch('/api/signup', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name, email, username, password })
+                });
+                const data = await res.json();
+
+                if (data.success) {
+                    showSuccess('Account ban gaya! Home pe ja raha hai...');
+                    setTimeout(() => window.location.href = '/', 800);
+                } else {
+                    showError(data.message || 'Signup failed.');
+                    btnText.style.display = 'inline';
+                    btnLoader.style.display = 'none';
+                    signupBtn.disabled = false;
+                }
+            } catch (err) {
+                showError('Network error. Internet check karo.');
+                btnText.style.display = 'inline';
+                btnLoader.style.display = 'none';
+                signupBtn.disabled = false;
+            }
+        });
+    </script>
 </body>
 </html>

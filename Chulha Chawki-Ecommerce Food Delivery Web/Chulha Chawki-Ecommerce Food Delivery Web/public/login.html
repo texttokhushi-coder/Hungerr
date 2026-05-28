@@ -3,28 +3,109 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login</title>
+    <title>Login - HUNGER</title>
     <link rel="stylesheet" href="login.css">
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
 </head>
 <body>
     <div class="login-bg-img"></div>
     <div class="login-bg-img2"></div>
+
     <div class="login-container">
         <div class="login-logo"></div>
-        <h1>Login Hunger </h1>
-        <form id="loginForm" action="#" method="post" novalidate>
-            <input type="text" name="username" placeholder="Username" id="username">
-            <input type="password" name="password" placeholder="Password" id="password">
-            <button type="submit">Login</button>
+        <h1>Login to HUNGER 🍔</h1>
+
+        <div id="error-msg" class="error-msg" style="display:none;"></div>
+        <div id="success-msg" class="success-msg" style="display:none;"></div>
+
+        <form id="loginForm" novalidate>
+            <input type="email" name="email" placeholder="Email Address" id="email" autocomplete="email" required>
+            <input type="password" name="password" placeholder="Password" id="password" autocomplete="current-password" required>
+            <button type="submit" id="loginBtn">
+                <span id="btnText">Login</span>
+                <span id="btnLoader" style="display:none;">⏳ Logging in...</span>
+            </button>
         </form>
+
         <div class="forgot-password">
             <a href="#" id="forgot-password-link">Forgot Password?</a>
-            <a href="#" id="delete-account-link">Delete Account</a>
         </div>
     </div>
+
     <div class="signup-link">
-        Don't have an account ? <a href="signup.html">Sign Up</a>
+        Don't have an account? <a href="/signup">Sign Up</a>
     </div>
-    <script src="login.js"></script>
+
+    <script>
+        // Agar pehle se logged in hai toh home pe bhejo
+        fetch('/api/me').then(r => r.json()).then(data => {
+            if (data.loggedIn) window.location.href = '/';
+        });
+
+        const loginForm = document.getElementById('loginForm');
+        const errorMsg = document.getElementById('error-msg');
+        const successMsg = document.getElementById('success-msg');
+        const btnText = document.getElementById('btnText');
+        const btnLoader = document.getElementById('btnLoader');
+        const loginBtn = document.getElementById('loginBtn');
+
+        function showError(msg) {
+            errorMsg.textContent = msg;
+            errorMsg.style.display = 'block';
+            successMsg.style.display = 'none';
+        }
+
+        function showSuccess(msg) {
+            successMsg.textContent = msg;
+            successMsg.style.display = 'block';
+            errorMsg.style.display = 'none';
+        }
+
+        loginForm.addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const email = document.getElementById('email').value.trim();
+            const password = document.getElementById('password').value;
+
+            if (!email || !password) {
+                showError('Email aur password dono bharo.');
+                return;
+            }
+
+            // Loading state
+            btnText.style.display = 'none';
+            btnLoader.style.display = 'inline';
+            loginBtn.disabled = true;
+            errorMsg.style.display = 'none';
+
+            try {
+                const res = await fetch('/api/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, password })
+                });
+                const data = await res.json();
+
+                if (data.success) {
+                    showSuccess('Login ho gaya! Redirect ho raha hai...');
+                    setTimeout(() => window.location.href = '/', 800);
+                } else {
+                    showError(data.message || 'Login failed.');
+                    btnText.style.display = 'inline';
+                    btnLoader.style.display = 'none';
+                    loginBtn.disabled = false;
+                }
+            } catch (err) {
+                showError('Network error. Internet check karo.');
+                btnText.style.display = 'inline';
+                btnLoader.style.display = 'none';
+                loginBtn.disabled = false;
+            }
+        });
+
+        document.getElementById('forgot-password-link').addEventListener('click', function(e) {
+            e.preventDefault();
+            alert('Password reset feature coming soon!');
+        });
+    </script>
 </body>
 </html>

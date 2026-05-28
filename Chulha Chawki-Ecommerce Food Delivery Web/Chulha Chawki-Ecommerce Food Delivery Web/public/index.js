@@ -1,4 +1,72 @@
-// Loader and container logic
+// ─── Auth: Check login status & update navbar ─────────────────────────────────
+async function initAuth() {
+  try {
+    const res = await fetch('/api/me');
+    const data = await res.json();
+
+    const guestAuth = document.getElementById('guest-auth');
+    const userProfile = document.getElementById('user-profile');
+    const profileAvatar = document.getElementById('profile-avatar');
+    const profileName = document.getElementById('profile-name');
+    const dropdownAvatar = document.getElementById('dropdown-avatar');
+    const dropdownName = document.getElementById('dropdown-name');
+    const dropdownUsername = document.getElementById('dropdown-username');
+
+    if (data.loggedIn) {
+      // Hide login/signup, show profile
+      if (guestAuth) guestAuth.style.display = 'none';
+      if (userProfile) userProfile.style.display = 'flex';
+
+      const firstLetter = (data.name || 'U').charAt(0).toUpperCase();
+      if (profileAvatar) profileAvatar.textContent = firstLetter;
+      if (profileName) profileName.textContent = data.name;
+      if (dropdownAvatar) dropdownAvatar.textContent = firstLetter;
+      if (dropdownName) dropdownName.textContent = data.name;
+      if (dropdownUsername) dropdownUsername.textContent = '@' + (data.username || '');
+    } else {
+      // Show login/signup, hide profile
+      if (guestAuth) guestAuth.style.display = 'flex';
+      if (userProfile) userProfile.style.display = 'none';
+    }
+  } catch (e) {
+    // Network error - show guest state
+    const guestAuth = document.getElementById('guest-auth');
+    if (guestAuth) guestAuth.style.display = 'flex';
+  }
+}
+
+// Profile dropdown toggle
+const profileToggle = document.getElementById('profile-toggle');
+const profileArea = document.getElementById('user-profile');
+if (profileToggle) {
+  profileToggle.addEventListener('click', function(e) {
+    e.stopPropagation();
+    profileArea.classList.toggle('open');
+  });
+}
+
+// Close dropdown on outside click
+document.addEventListener('click', function(e) {
+  if (profileArea && !profileArea.contains(e.target)) {
+    profileArea.classList.remove('open');
+  }
+});
+
+// Logout
+const logoutBtn = document.getElementById('logout-btn');
+if (logoutBtn) {
+  logoutBtn.addEventListener('click', async function() {
+    try {
+      await fetch('/api/logout', { method: 'POST' });
+    } catch (e) {}
+    window.location.reload();
+  });
+}
+
+// Init on load
+initAuth();
+
+// ─── Loader and container logic ───────────────────────────────────────────────
 const loader = document.querySelector(".loadPage");
 const container = document.querySelector(".container");
 const cards = document.querySelectorAll(".card");

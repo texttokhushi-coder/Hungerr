@@ -261,3 +261,43 @@ button[type="submit"]:hover::after {
         left: -25px;
     }
 }
+
+/* Error & Success Messages */
+.error-msg {
+    background: #fff0f0;
+    color: #d32f2f;
+    border: 1.5px solid #ff5252;
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: 0.92rem;
+    margin-bottom: 10px;
+    text-align: center;
+    animation: fadeIn 0.4s;
+}
+.success-msg {
+    background: #f0fff4;
+    color: #2e7d32;
+    border: 1.5px solid #66bb6a;
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: 0.92rem;
+    margin-bottom: 10px;
+    text-align: center;
+    animation: fadeIn 0.4s;
+}
+input[type="email"] {
+    width: 100%;
+    padding: 12px;
+    margin-bottom: 18px;
+    border: 1.5px solid #ff9800;
+    border-radius: 12px;
+    box-sizing: border-box;
+    font-size: 1rem;
+    background: #fff7e6;
+    transition: border-color 0.3s, box-shadow 0.3s;
+    outline: none;
+}
+input[type="email"]:focus {
+    border-color: #ff5722;
+    box-shadow: 0 2px 8px rgba(255, 152, 0, 0.13);
+}
